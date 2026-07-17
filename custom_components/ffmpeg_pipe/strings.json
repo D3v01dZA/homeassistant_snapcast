@@ -1,0 +1,37 @@
+{
+  "title": "FFmpeg Pipe Media Player",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add an FFmpeg Pipe player",
+        "description": "Creates a media player that streams audio through ffmpeg into an output pipe (e.g. a Snapcast named pipe).",
+        "data": {
+          "name": "Name",
+          "output": "Output pipe / target path",
+          "ffmpeg_bin": "ffmpeg binary",
+          "sample_rate": "Sample rate (Hz)",
+          "channels": "Channels",
+          "output_format": "Output format",
+          "extra_args": "Extra ffmpeg arguments"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FFmpeg Pipe options",
+        "description": "Change the player name, volume pipeline, or output target. The player reloads after saving.",
+        "data": {
+          "name": "Name",
+          "output": "Output pipe / target path",
+          "ffmpeg_bin": "ffmpeg binary",
+          "sample_rate": "Sample rate (Hz)",
+          "channels": "Channels",
+          "output_format": "Output format",
+          "extra_args": "Extra ffmpeg arguments"
+        }
+      }
+    }
+  }
+}
