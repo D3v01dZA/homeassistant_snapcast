@@ -20,6 +20,7 @@ from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import (
     CONF_CHANNELS,
@@ -51,7 +52,7 @@ async def async_setup_entry(
     async_add_entities([FFmpegPipePlayer(entry)])
 
 
-class FFmpegPipePlayer(MediaPlayerEntity):
+class FFmpegPipePlayer(MediaPlayerEntity, RestoreEntity):
     """A media player that streams media through ffmpeg into an output pipe."""
 
     _attr_has_entity_name = False
@@ -88,6 +89,22 @@ class FFmpegPipePlayer(MediaPlayerEntity):
         self._channels = int(cfg.get(CONF_CHANNELS, DEFAULT_CHANNELS))
         self._output_format = cfg.get(CONF_OUTPUT_FORMAT, DEFAULT_OUTPUT_FORMAT)
         self._extra_args = cfg.get(CONF_EXTRA_ARGS, DEFAULT_EXTRA_ARGS)
+
+    async def async_added_to_hass(self) -> None:
+        """Restore the last known volume / mute state when the entity loads."""
+        await super().async_added_to_hass()
+        last_state = await self.async_get_last_state()
+        if last_state is None:
+            return
+        volume = last_state.attributes.get("volume_level")
+        if volume is not None:
+            try:
+                self._attr_volume_level = max(0.0, min(1.0, float(volume)))
+            except (TypeError, ValueError):
+                pass
+        muted = last_state.attributes.get("is_volume_muted")
+        if muted is not None:
+            self._attr_is_volume_muted = bool(muted)
 
     @property
     def device_info(self) -> DeviceInfo:
